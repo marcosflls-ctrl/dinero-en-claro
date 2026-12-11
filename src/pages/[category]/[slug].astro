@@ -7,7 +7,7 @@ import PostCard from '../../components/PostCard.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import Compartir from '../../components/Compartir.astro';
 import Siguenos from '../../components/Siguenos.astro';
-import { CATEGORIES, SITE } from '../../config';
+import { CATEGORIES, SITE, SAME_AS, ORG_ID } from '../../config';
 import { getPublishedPosts, formatDate, formatDateTime, relacionados } from '../../lib/posts';
 
 export async function getStaticPaths() {
@@ -41,7 +41,7 @@ const jsonLd = [
     image: imagenesSchema,
     author: { '@type': 'Person', name: SITE.author.name, url: SITE.url + autorUrl },
     publisher: {
-      '@type': 'Organization', name: SITE.name, url: SITE.url,
+      '@type': 'Organization', '@id': ORG_ID, sameAs: SAME_AS, name: SITE.name, url: SITE.url,
       logo: { '@type': 'ImageObject', url: `${SITE.url}/icon-512.png`, width: 512, height: 512 },
     },
     isAccessibleForFree: true,

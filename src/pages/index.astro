@@ -5,7 +5,7 @@ import AdSlot from '../components/AdSlot.astro';
 import Siguenos from '../components/Siguenos.astro';
 import MercadosHoy from '../components/MercadosHoy.astro';
 import { HERRAMIENTAS } from '../data/herramientas';
-import { SITE, CATEGORIES } from '../config';
+import { SITE, CATEGORIES, SAME_AS, ORG_ID } from '../config';
 import { getPublishedPosts } from '../lib/posts';
 
 const posts = await getPublishedPosts();
@@ -31,9 +31,8 @@ const jsonLd = [
     potentialAction: { '@type': 'SearchAction', target: `${SITE.url}/buscar/?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
   },
   {
-    '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, logo: `${SITE.url}/icon-512.png`, email: SITE.email,
-    sameAs: [SITE.social.telegram && `https://t.me/${SITE.social.telegram}`, SITE.social.facebook && `https://www.facebook.com/${SITE.social.facebook}`,
-      SITE.social.x && `https://x.com/${SITE.social.x}`, SITE.social.whatsapp].filter(Boolean),
+    '@context': 'https://schema.org', '@type': 'Organization', '@id': ORG_ID, name: SITE.name, url: SITE.url, logo: `${SITE.url}/icon-512.png`, email: SITE.email,
+    sameAs: SAME_AS,
   },
 ];
 ---
