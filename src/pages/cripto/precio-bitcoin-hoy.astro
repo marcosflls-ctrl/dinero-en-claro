@@ -38,7 +38,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
   { '@type': 'ListItem', position: 2, name: 'Calculadoras', item: `${SITE.url}/calculadoras/` },
   { '@type': 'ListItem', position: 3, name: titulo, item: url } ] };
 ---
-<Base title={titulo} description={descripcion.slice(0, 165)} jsonLd={jsonLd}>
+<Base title={titulo} description={descripcion.slice(0, 165)} jsonLd={jsonLd} noindex>
   <nav class="breadcrumbs"><a href="/">Inicio</a> › <a href="/calculadoras/">Calculadoras</a></nav>
   <article class="pagina">
     <h1>{titulo}</h1>

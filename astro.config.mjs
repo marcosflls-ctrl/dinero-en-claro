@@ -5,6 +5,11 @@ import fs from 'node:fs';
 // Fecha de última modificación de cada artículo (updated o date) para el mapa del sitio
 // Artículos con noindex: no van al mapa del sitio
 const sinIndexar = new Set();
+// Páginas de cotizaciones «hoy» retiradas de Google en diciembre de 2026 (llevan noindex): estaban en el puesto
+// 40-80 sin clics. Siguen abiertas para quien las visite.
+const PAGINAS_FUERA = new Set(['/bolsa/msci-world-hoy/', '/bolsa/precio-petroleo-brent-hoy/', '/bolsa/euro-stoxx-50-hoy/',
+  '/bolsa/ibex-35-hoy/', '/bolsa/mercados-emergentes-hoy/', '/bolsa/nasdaq-100-hoy/', '/bolsa/sp-500-hoy/',
+  '/bolsa/precio-oro-hoy/', '/bolsa/dax-hoy/', '/bolsa/indices-del-mundo/', '/cripto/precio-bitcoin-hoy/']);
 const lastmod = {};
 for (const f of fs.readdirSync('src/content/posts').filter((f) => f.endsWith('.md'))) {
   const head = fs.readFileSync(`src/content/posts/${f}`, 'utf8').split('\n---', 2)[0];
@@ -33,7 +38,7 @@ export default defineConfig({
   site: 'https://dineroenclaro.com',
   trailingSlash: 'always',
   integrations: [sitemap({
-    filter: (page) => !page.includes('/buscar/') && !sinIndexar.has(new URL(page).pathname),
+    filter: (page) => !page.includes('/buscar/') && !sinIndexar.has(new URL(page).pathname) && !PAGINAS_FUERA.has(new URL(page).pathname),
     serialize: (item) => {
       const ruta = new URL(item.url).pathname;
       let m = lastmod[ruta] || paginasDeDatos[ruta];
