@@ -7,7 +7,7 @@ import { SITE } from '../../config';
 import { calcularSueldo, ESTADOS, ANIO, FICA } from '../../lib/sueldo-eeuu';
 
 const titulo = `Calculadora de sueldo neto en Estados Unidos ${ANIO} por estado`;
-const descripcion = `Calcula cuánto te queda limpio de tu sueldo en EE. UU. en ${ANIO}: impuesto federal, Seguro Social, Medicare e impuesto de tu estado (California, Texas, Florida, Illinois y más), al año, al mes y por cheque.`;
+const descripcion = `Calcula cuánto te queda limpio de tu sueldo en EE. UU. en ${ANIO}: impuesto federal, Seguro Social, Medicare e impuesto de tu estado (California, Texas, Florida, Nueva York, Illinois y más), al año, al mes y por cheque.`;
 const url = `${SITE.url}/eeuu/calculadora-sueldo-neto/`;
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
 const orden = Object.entries(ESTADOS).sort((a, b) => a[1].nombre.localeCompare(b[1].nombre, 'es'));
@@ -99,7 +99,7 @@ const jsonLd = [
 
       <h2>Preguntas frecuentes</h2>
       {preguntas.map((p) => (<><h3>{p.q}</h3><p>{p.a}</p></>))}
-      <p class="muted small">Fuentes: IRS, Revenue Procedure 2025-32 (tramos y deducción estándar {ANIO}) y Topic 751 (Seguro Social y Medicare); Social Security Administration (tope de {ANIO}); California Franchise Tax Board (Tax News, octubre de {ANIO}) y EDD (SDI); Illinois Department of Revenue; Georgia Department of Revenue (HB 463); North Carolina Department of Revenue; Arizona Department of Revenue; Colorado Legislative Council. Datos revisados en diciembre de {ANIO}.</p>
+      <p class="muted small">Fuentes: IRS, Revenue Procedure 2025-32 (tramos y deducción estándar {ANIO}) y Topic 751 (Seguro Social y Medicare); Social Security Administration (tope de {ANIO}); California Franchise Tax Board (Tax News, octubre de {ANIO}) y EDD (SDI); Illinois Department of Revenue; New York State Department of Taxation and Finance (IT-2105); New Jersey Division of Taxation; New Mexico Taxation and Revenue Department (FYI-104); Georgia Department of Revenue (HB 463); North Carolina Department of Revenue; Arizona Department of Revenue; Colorado Legislative Council. Datos revisados en diciembre de {ANIO}.</p>
     </section>
     <Siguenos />
   </article>
