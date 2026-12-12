@@ -1,0 +1,135 @@
+---
+import Base from '../../layouts/Base.astro';
+import Siguenos from '../../components/Siguenos.astro';
+import Compartir from '../../components/Compartir.astro';
+import '../../styles/calculadora.css';
+import { SITE } from '../../config';
+import { calcularSueldo, ESTADOS, ANIO, FICA } from '../../lib/sueldo-eeuu';
+
+const titulo = `Calculadora de sueldo neto en Estados Unidos ${ANIO} por estado`;
+const descripcion = `Calcula cuánto te queda limpio de tu sueldo en EE. UU. en ${ANIO}: impuesto federal, Seguro Social, Medicare e impuesto de tu estado (California, Texas, Florida, Illinois y más), al año, al mes y por cheque.`;
+const url = `${SITE.url}/eeuu/calculadora-sueldo-neto/`;
+const usd = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+const orden = Object.entries(ESTADOS).sort((a, b) => a[1].nombre.localeCompare(b[1].nombre, 'es'));
+const ejemplo = orden.map(([c, e]) => ({ c, nombre: e.nombre, r: calcularSueldo(50000, c, 'soltero') })).sort((a, b) => b.r.neto - a.r.neto);
+const tx = calcularSueldo(50000, 'TX', 'soltero');
+const ca = calcularSueldo(50000, 'CA', 'soltero');
+
+const preguntas = [
+  { q: `¿Cuánto me queda de un sueldo de $50,000 al año en Estados Unidos?`, a: `Depende del estado. Una persona soltera con $50,000 brutos en ${ANIO} se queda con unos ${usd(tx.neto)} al año (${usd(tx.mensual)} al mes) en Texas o Florida, que no cobran impuesto estatal sobre el sueldo, y con unos ${usd(ca.neto)} en California. La diferencia sale del impuesto del estado y, en California, del seguro estatal de incapacidad (SDI).` },
+  { q: '¿Qué me descuentan del cheque en Estados Unidos?', a: `Cuatro cosas principales: el impuesto federal sobre la renta (federal income tax), el Seguro Social (${(FICA.ss * 100).toLocaleString('es-ES')} % hasta ${usd(FICA.topeSS)} de sueldo al año), Medicare (${(FICA.medicare * 100).toLocaleString('es-ES')} %, sin tope) y, según dónde vivas, el impuesto del estado. Además puede haber aportaciones al 401(k), seguro médico o impuestos de la ciudad.` },
+  { q: '¿Qué estados no cobran impuesto sobre el sueldo?', a: 'Alaska, Florida, Nevada, Dakota del Sur, Tennessee, Texas, Washington y Wyoming no cobran impuesto estatal sobre el sueldo. Nuevo Hampshire tampoco lo cobra sobre los salarios. En el resto, el tipo va del 2,5 % de Arizona a más del 13 % de California en los sueldos más altos.' },
+  { q: '¿Es lo mismo lo que me retienen que lo que pago al final?', a: 'No siempre. El empleador retiene cada cheque según tu formulario W-4. Al hacer la declaración (taxes) al año siguiente se calcula el impuesto real: si te retuvieron de más te devuelven la diferencia (el «refund») y si fue de menos, pagas. Créditos como el de hijos (Child Tax Credit) o el EITC bajan el impuesto final y esta calculadora no los incluye.' },
+  { q: '¿Sirve el 401(k) para pagar menos impuestos?', a: 'Sí. Lo que aportas a un 401(k) tradicional se descuenta antes de calcular el impuesto federal y el de casi todos los estados, así que cada dólar ahorrado reduce tu cheque en menos de un dólar. Ojo: el Seguro Social y Medicare se pagan igual sobre todo el sueldo. Pon el porcentaje que aportas en la calculadora para verlo.' },
+];
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url + '/' },
+    { '@type': 'ListItem', position: 2, name: 'Calculadoras', item: `${SITE.url}/calculadoras/` },
+    { '@type': 'ListItem', position: 3, name: 'Sueldo neto en EE. UU.', item: url } ] },
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Calculadora de sueldo neto en Estados Unidos', url, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: 'es', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: preguntas.map((p) => ({ '@type': 'Question', name: p.q, acceptedAnswer: { '@type': 'Answer', text: p.a } })) },
+];
+---
+<Base title={titulo} description={descripcion} jsonLd={jsonLd}>
+  <nav class="breadcrumbs"><a href="/">Inicio</a> › <a href="/calculadoras/">Calculadoras</a></nav>
+  <article class="pagina">
+    <h1>Calculadora de sueldo neto en Estados Unidos {ANIO}</h1>
+    <p class="lead">Pon tu sueldo bruto y el estado donde vives y te decimos cuánto te queda limpio: al año, al mes y en cada cheque, con el impuesto federal, el Seguro Social, Medicare y el impuesto de tu estado.</p>
+    <div class="calc">
+      <form id="calc-us" novalidate>
+        <label class="campo"><span>Sueldo bruto al año</span><span class="u"><i>$</i><input name="bruto" type="number" inputmode="decimal" min="0" step="1000" value="50000" /></span><small class="muted">Si cobras por hora: horas a la semana × pago por hora × 52. Por ejemplo, 40 h a $20 son $41,600.</small></label>
+        <label class="campo"><span>Estado donde vives</span>
+          <select name="estado">
+            {orden.map(([c, e]) => <option value={c} selected={c === 'TX'}>{e.nombre}</option>)}
+          </select>
+        </label>
+        <label class="campo"><span>Cómo declaras</span>
+          <select name="civil"><option value="soltero">Soltero/a (single)</option><option value="casado">Casado/a en conjunta (jointly)</option></select>
+          <small class="muted">En conjunta, pon el sueldo de los dos sumado.</small>
+        </label>
+        <label class="campo"><span>Aportación al 401(k)</span><span class="u"><input name="k401" type="number" inputmode="decimal" min="0" max="100" step="1" value="0" /><i>% del sueldo</i></span><small class="muted">Opcional. Solo el 401(k) tradicional, el que se descuenta antes de impuestos.</small></label>
+      </form>
+      <section class="res" aria-live="polite">
+        <h2 class="etq">Te queda limpio al año</h2>
+        <p class="cifra" id="u-neto">—</p>
+        <p class="sub" id="u-mes"></p>
+        <table class="desglose"><tbody>
+          <tr><th scope="row">Sueldo bruto</th><td id="u-bruto">—</td></tr>
+          <tr id="u-k-f"><th scope="row">Aportación al 401(k)</th><td id="u-k">—</td></tr>
+          <tr><th scope="row">Impuesto federal</th><td id="u-fed">—</td></tr>
+          <tr><th scope="row">Seguro Social</th><td id="u-ss">—</td></tr>
+          <tr><th scope="row">Medicare</th><td id="u-med">—</td></tr>
+          <tr><th scope="row">Impuesto del estado</th><td id="u-est">—</td></tr>
+          <tr id="u-sdi-f"><th scope="row">SDI (seguro de incapacidad)</th><td id="u-sdi">—</td></tr>
+          <tr class="total"><th scope="row">Impuestos sobre el bruto</th><td id="u-tipo">—</td></tr>
+        </tbody></table>
+        <p class="sub" id="u-cheque"></p>
+        <p class="muted small" id="u-nota"></p>
+      </section>
+    </div>
+    <p class="aviso-inv">Cálculo orientativo para un empleado con W-2 en {ANIO}, con la deducción estándar y sin créditos (por hijos, EITC), propinas, horas extra ni impuestos de la ciudad (por ejemplo, Nueva York o algunas ciudades de Ohio). Lo que te retengan en cada cheque depende de tu W-4. No sustituye a un preparador de impuestos.</p>
+    <Compartir title={titulo} url={url} />
+    <section class="prose">
+      <h2>Sueldo neto de $50,000 al año según el estado</h2>
+      <p>Persona soltera, sin 401(k), año {ANIO}. Ordenado de más a menos dinero en el bolsillo:</p>
+      <div class="tabla-scroll"><table class="ref">
+        <thead><tr><th scope="col">Estado</th><th scope="col">Impuesto del estado</th><th scope="col">Neto al año</th><th scope="col">Neto al mes</th></tr></thead>
+        <tbody>
+          {ejemplo.map(({ nombre, r }) => <tr><th scope="row">{nombre}</th><td>{r.estatal + r.otrosEstatal > 0 ? usd(r.estatal + r.otrosEstatal) : 'No hay'}</td><td>{usd(r.neto)}</td><td>{usd(r.mensual)}</td></tr>)}
+        </tbody>
+      </table></div>
+      <p>En los ocho estados sin impuesto sobre el sueldo, el neto es el mismo: solo se descuentan el impuesto federal, el Seguro Social y Medicare. El de California incluye el SDI, un 1,3 % que se descuenta de todo el sueldo.</p>
+
+      <h2>Impuesto federal {ANIO}: los tramos</h2>
+      <p>Primero se resta la deducción estándar: <strong>$16,100</strong> si declaras soltero/a y <strong>$32,200</strong> en conjunta. Lo que queda paga por tramos; cada porcentaje se aplica solo a la parte del sueldo que cae en ese tramo, no a todo.</p>
+      <div class="tabla-scroll"><table class="ref">
+        <thead><tr><th scope="col">Tipo</th><th scope="col">Soltero/a</th><th scope="col">Casados, conjunta</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">10 %</th><td>Hasta $12,400</td><td>Hasta $24,800</td></tr>
+          <tr><th scope="row">12 %</th><td>$12,400 – $50,400</td><td>$24,800 – $100,800</td></tr>
+          <tr><th scope="row">22 %</th><td>$50,400 – $105,700</td><td>$100,800 – $211,400</td></tr>
+          <tr><th scope="row">24 %</th><td>$105,700 – $201,775</td><td>$211,400 – $403,550</td></tr>
+          <tr><th scope="row">32 %</th><td>$201,775 – $256,225</td><td>$403,550 – $512,450</td></tr>
+          <tr><th scope="row">35 %</th><td>$256,225 – $640,600</td><td>$512,450 – $768,700</td></tr>
+          <tr><th scope="row">37 %</th><td>Más de $640,600</td><td>Más de $768,700</td></tr>
+        </tbody>
+      </table></div>
+      <p>Aparte, el <strong>Seguro Social</strong> se lleva el 6,2 % del sueldo hasta $184,500 al año (como mucho $11,439) y <strong>Medicare</strong> el 1,45 % de todo, más un 0,9 % extra en la parte que pase de $200,000 ($250,000 en conjunta).</p>
+
+      <h2>Preguntas frecuentes</h2>
+      {preguntas.map((p) => (<><h3>{p.q}</h3><p>{p.a}</p></>))}
+      <p class="muted small">Fuentes: IRS, Revenue Procedure 2025-32 (tramos y deducción estándar {ANIO}) y Topic 751 (Seguro Social y Medicare); Social Security Administration (tope de {ANIO}); California Franchise Tax Board (Tax News, octubre de {ANIO}) y EDD (SDI); Illinois Department of Revenue; Georgia Department of Revenue (HB 463); North Carolina Department of Revenue; Arizona Department of Revenue; Colorado Legislative Council. Datos revisados en diciembre de {ANIO}.</p>
+    </section>
+    <Siguenos />
+  </article>
+</Base>
+<script>
+  import { calcularSueldo, ESTADOS } from '../../lib/sueldo-eeuu';
+  const form = document.getElementById('calc-us') as HTMLFormElement;
+  const $ = (id: string) => document.getElementById(id)!;
+  const usd = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+  function calcular() {
+    const d = new FormData(form);
+    const n = (k: string) => parseFloat(String(d.get(k) ?? '').replace(',', '.')) || 0;
+    const codigo = String(d.get('estado'));
+    const civil = d.get('civil') === 'casado' ? 'casado' : 'soltero';
+    const r = calcularSueldo(n('bruto'), codigo, civil, n('k401'));
+    $('u-neto').textContent = usd(r.neto);
+    $('u-mes').textContent = `${usd(r.mensual)} al mes`;
+    $('u-bruto').textContent = usd(r.bruto);
+    $('u-k-f').hidden = r.aportacion < 0.5;
+    $('u-k').textContent = '− ' + usd(r.aportacion);
+    $('u-fed').textContent = '− ' + usd(r.federal);
+    $('u-ss').textContent = '− ' + usd(r.ss);
+    $('u-med').textContent = '− ' + usd(r.medicare);
+    const info = ESTADOS[codigo];
+    $('u-est').textContent = info.tipo === 'sin' ? 'No hay' : '− ' + usd(r.estatal);
+    $('u-sdi-f').hidden = r.otrosEstatal < 0.5;
+    $('u-sdi').textContent = '− ' + usd(r.otrosEstatal);
+    $('u-tipo').textContent = r.tipoEfectivo.toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' %';
+    $('u-cheque').textContent = `Si cobras cada dos semanas (26 cheques): ${usd(r.quincenal)} por cheque. Cada semana: ${usd(r.semanal)}.`;
+    $('u-nota').textContent = info.nota ?? '';
+  }
+  form.addEventListener('input', calcular); form.addEventListener('change', calcular); calcular();
+</script>
