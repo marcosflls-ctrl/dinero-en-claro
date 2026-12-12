@@ -10,7 +10,10 @@
  * - Illinois: IDOR (4,95 %; exención 2026: 2.925 $). Georgia: DOR y HB 463 (4,99 % en 2026; deducción 15.000/30.000 $).
  *   Carolina del Norte: NCDOR (3,99 % en 2026; deducción 12.750/25.500 $). Colorado: 4,4 % sobre la base imponible
  *   federal. Arizona: 2,5 %; se usa la deducción estándar federal (Arizona la adopta; pendiente de la ley de
- *   conformidad de 2026).
+ *   conformidad de 2026). Nueva York: tramos 2026 (instrucciones del IT-2105; tipos bajos rebajados 0,1 puntos),
+ *   deducción 8.000/16.050 $; sin el recargo que recupera los tramos bajos por encima de 107.650 $ de ingresos.
+ *   Nueva Jersey: tramos fijos del NJ-1040 (no se indexan), exención 1.000 $ por persona. Nuevo México: tramos
+ *   de la HB 252 (FYI-104) y deducción estándar federal.
  *
  * Simplificaciones: sin créditos (por hijos, EITC), sin deducciones por propinas u horas extra, sin impuestos
  * locales (p. ej., ciudades). Si cambia una cifra, solo hay que tocar este archivo.
@@ -36,11 +39,27 @@ export const FICA = { ss: 0.062, topeSS: 184500, medicare: 0.0145, medicareAdici
 
 const CA_SOLTERO: Tramo[] = [[0, 0.01], [11456, 0.02], [27157, 0.04], [42861, 0.06], [59498, 0.08], [75197, 0.093], [384109, 0.103], [460927, 0.113], [768213, 0.123]];
 
+const NY: Record<Estado, Tramo[]> = {
+  soltero: [[0, 0.039], [8500, 0.044], [11700, 0.0515], [13900, 0.054], [80650, 0.059], [215400, 0.0685], [1077550, 0.0965], [5000000, 0.103], [25000000, 0.109]],
+  casado: [[0, 0.039], [17150, 0.044], [23600, 0.0515], [27900, 0.054], [161550, 0.059], [323200, 0.0685], [2155350, 0.0965], [5000000, 0.103], [25000000, 0.109]],
+};
+const NJ: Record<Estado, Tramo[]> = {
+  soltero: [[0, 0.014], [20000, 0.0175], [35000, 0.035], [40000, 0.05525], [75000, 0.0637], [500000, 0.0897], [1000000, 0.1075]],
+  casado: [[0, 0.014], [20000, 0.0175], [50000, 0.0245], [70000, 0.035], [80000, 0.05525], [150000, 0.0637], [500000, 0.0897], [1000000, 0.1075]],
+};
+const NM: Record<Estado, Tramo[]> = {
+  soltero: [[0, 0.015], [5500, 0.032], [16500, 0.043], [33500, 0.047], [66500, 0.049], [210000, 0.059]],
+  casado: [[0, 0.015], [8000, 0.032], [25000, 0.043], [50000, 0.047], [100000, 0.049], [315000, 0.059]],
+};
+
 export interface InfoEstado { nombre: string; tipo: 'sin' | 'plano' | 'progresivo'; nota?: string }
 
 export const ESTADOS: Record<string, InfoEstado> = {
   CA: { nombre: 'California', tipo: 'progresivo', nota: 'Incluye el seguro estatal de incapacidad (SDI), un 1,3 % del sueldo.' },
   TX: { nombre: 'Texas', tipo: 'sin' },
+  NY: { nombre: 'Nueva York', tipo: 'progresivo', nota: 'Si vives en la ciudad de Nueva York o en Yonkers, se suma el impuesto de la ciudad, que esta calculadora no incluye. Tampoco las pequeñas cuotas estatales de incapacidad y baja familiar (SDI y PFL).' },
+  NJ: { nombre: 'Nueva Jersey', tipo: 'progresivo', nota: 'No incluye las pequeñas cuotas estatales de desempleo, incapacidad y baja familiar (UI, SDI y FLI) que también se descuentan del cheque.' },
+  NM: { nombre: 'Nuevo México', tipo: 'progresivo' },
   FL: { nombre: 'Florida', tipo: 'sin' },
   AZ: { nombre: 'Arizona', tipo: 'plano' },
   IL: { nombre: 'Illinois', tipo: 'plano' },
@@ -98,6 +117,9 @@ export function estatal(codigo: string, ingresos: number, sueldo: number, estado
     }
     case 'GA': return { renta: Math.max(0, ingresos - (casado ? 30000 : 15000)) * 0.0499, otros: 0 };
     case 'NC': return { renta: Math.max(0, ingresos - (casado ? 25500 : 12750)) * 0.0399, otros: 0 };
+    case 'NY': return { renta: progresivo(Math.max(0, ingresos - (casado ? 16050 : 8000)), NY[estado]), otros: 0 };
+    case 'NJ': return { renta: progresivo(Math.max(0, ingresos - (casado ? 2000 : 1000)), NJ[estado]), otros: 0 };
+    case 'NM': return { renta: progresivo(Math.max(0, ingresos - FEDERAL[estado].deduccion), NM[estado]), otros: 0 };
     default: return { renta: 0, otros: 0 };
   }
 }
