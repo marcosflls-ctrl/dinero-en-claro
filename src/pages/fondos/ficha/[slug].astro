@@ -7,6 +7,7 @@ import '../../../styles/calculadora.css';
 import { SITE } from '../../../config';
 import { barras } from '../../../lib/grafico';
 import datos from '../../../data/fondos.json';
+import { FICHAS_MONETARIOS } from '../../../data/fichas-monetarios';
 
 type Fondo = (typeof datos.fondos)[number];
 export function getStaticPaths() {
@@ -15,6 +16,9 @@ export function getStaticPaths() {
 const { f } = Astro.props as { f: Fondo };
 const esEtf = !!(f as any).etf;
 const esMon = !!(f as any).monetario;
+const mon = esMon ? FICHAS_MONETARIOS[f.slug] : undefined; // datos oficiales ampliados (solo algunos monetarios)
+const nombreMon = mon?.nombreBusca ?? f.corto;
+const patrimonio = mon?.patrimonio ?? f.patrimonio;
 const esEtc = String(f.tipo).startsWith('ETC'); // ETC de materias primas (oro): no es un fondo ni copia un índice de bolsa
 const ticker = (f as any).ticker as string | undefined, alias = (f as any).alias as string | null | undefined;
 const comparativa = esEtf
@@ -40,8 +44,17 @@ const mismos = datos.fondos.filter((o) => o.indice === f.indice && o.slug !== f.
 const otros = datos.fondos.filter((o) => o.indice !== f.indice);
 const otrosFondos = otros.filter((o) => !(o as any).etf && !(o as any).monetario), otrosEtf = otros.filter((o) => (o as any).etf), otrosMon = otros.filter((o) => (o as any).monetario);
 
-const titulo = esMon ? `${f.corto}: fondo monetario, rentabilidad por años y comisiones` : `${f.corto}: comisiones, rentabilidad por años y datos clave`;
-const descripcion = esEtc ? `${f.corto} (${f.isin}): ETC de ${idx.nombre.toLowerCase()} físico, gastos del ${pct(f.ter)}, rentabilidad de cada año desde ${primero} y en qué se diferencia de un fondo.` : `${esEtf ? `ETF ${ticker}` : f.nombre} (${f.isin}): ${esMon ? 'fondo monetario, comisión' : 'qué índice copia, gastos'} del ${pct(f.ter)}, rentabilidad de cada año desde ${primero} y en qué se diferencia de ${esEtf ? 'otros ETF y fondos' : 'fondos parecidos'}.`;
+const titulo = esMon ? `${nombreMon} (${f.isin}): rentabilidad y comisiones` : `${f.corto}: comisiones, rentabilidad por años y datos clave`;
+const descripcion = mon ? `${nombreMon} (${f.isin}): rentabilidad en 2026 (${signo(mon.periodos[0].valor)}) y por años, gastos del ${pct(mon.costes.recurrentes)}, riesgo, cartera y cómo retirar el dinero.` : esEtc ? `${f.corto} (${f.isin}): ETC de ${idx.nombre.toLowerCase()} físico, gastos del ${pct(f.ter)}, rentabilidad de cada año desde ${primero} y en qué se diferencia de un fondo.` : `${esEtf ? `ETF ${ticker}` : f.nombre} (${f.isin}): ${esMon ? 'fondo monetario, comisión' : 'qué índice copia, gastos'} del ${pct(f.ter)}, rentabilidad de cada año desde ${primero} y en qué se diferencia de ${esEtf ? 'otros ETF y fondos' : 'fondos parecidos'}.`;
+const numero = (v: number, dec = 0) => v.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' } as any);
+// Preguntas de los fondos monetarios: solo con datos de la ficha o reglas generales de los fondos en España.
+const negativos = anios.filter(([, v]) => v < 0).map(([a, v]) => `${a} (${signo(v)})`);
+const preguntas = !esMon ? [] : [
+  ...(mon ? [{ q: `¿Qué rentabilidad lleva ${f.corto} en 2026?`, a: `Un ${signo(mon.periodos[0].valor)} del 1 de enero al ${fechaLarga(mon.fecha)}, después de gastos. No es un tipo fijo ni garantizado: cambia con los tipos de interés del BCE.` }] : []),
+  { q: `¿Se puede perder dinero con ${f.corto}?`, a: `Sí, aunque su riesgo es muy bajo.${negativos.length ? ` Entre ${primero} y ${ultimo} acabó en negativo en ${negativos.join(' y en ')}.` : ''} También podría perder si quiebra alguno de los bancos o empresas a los que presta.` },
+  { q: '¿Está cubierto por el Fondo de Garantía de Depósitos?', a: 'No. Es un fondo de inversión, no un depósito ni una cuenta. El dinero está separado del patrimonio de la gestora y del banco, pero nadie garantiza su valor.' },
+  { q: '¿Cómo tributa?', a: 'No pagas mientras no vendas. Al reembolsar, la ganancia va a la base del ahorro del IRPF. Si lo traspasas a otro fondo, no tributas en ese momento.' },
+];
 const url = `${SITE.url}/fondos/ficha/${f.slug}/`;
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
@@ -56,13 +69,16 @@ const jsonLd = {
 <Base title={titulo} description={descripcion.slice(0, 168)} jsonLd={jsonLd}>
   <nav class="breadcrumbs"><a href="/">Inicio</a> › <a href="/fondos/">Fondos y ETF</a> › <a href={comparativa.href}>{comparativa.nombre}</a></nav>
   <article class="pagina">
-    <h1>{f.corto}</h1>
+    <h1>{esMon ? `${nombreMon} (${f.isin})` : f.corto}</h1>
     <p class="lead">{esEtc ? <>{f.nombre} es un <strong>ETC</strong> de {f.gestora}: un título respaldado por {idx.nombre.toLowerCase()} físico que sigue su precio.</> : esMon ? <>{f.nombre} es un <strong>fondo monetario</strong> de {f.gestora}: invierte en deuda en euros a muy corto plazo.</> : <>{f.nombre} es {esEtf ? 'un ETF' : 'un fondo indexado'} de {f.gestora} que copia el índice <strong>{idx.nombre}</strong>.</>} Estos son sus datos principales y lo que ha hecho cada año, explicados sin recomendaciones: para que sepas qué es antes de comparar.</p>
 
     <div class="cifras">
       <div><span class="k">{esEtf ? `Ticker · ISIN` : 'ISIN'}</span><span class="v isin">{esEtf ? ticker : f.isin}</span><span class="d">{esEtf ? f.isin : f.domicilio}</span></div>
-      <div><span class="k">{f.terNota ? 'Comisión de gestión' : 'Gastos corrientes'}</span><span class="v">{pct(f.ter)}</span><span class="d">al año</span></div>
-      {f.patrimonio && <div><span class="k">Patrimonio del fondo</span><span class="v">{f.patrimonio.toLocaleString('es-ES', { useGrouping: 'always' } as any)} M€</span><span class="d">todas las clases</span></div>}
+      {mon && <div><span class="k">Rentabilidad en 2026</span><span class="v">{signo(mon.periodos[0].valor)}</span><span class="d">hasta el {fechaLarga(mon.fecha)}</span></div>}
+      {mon
+        ? <div><span class="k">Gastos recurrentes</span><span class="v">{pct(mon.costes.recurrentes)}</span><span class="d">al año</span></div>
+        : <div><span class="k">{f.terNota ? 'Comisión de gestión' : 'Gastos corrientes'}</span><span class="v">{pct(f.ter)}</span><span class="d">al año</span></div>}
+      {patrimonio && <div><span class="k">Patrimonio del fondo</span><span class="v">{patrimonio.toLocaleString('es-ES', { useGrouping: 'always' } as any)} M€</span><span class="d">todas las clases</span></div>}
       <div><span class="k">{primero}-{ultimo}</span><span class="v">{signo((acumulado - 1) * 100)}</span><span class="d">acumulado</span></div>
     </div>
 
@@ -76,14 +92,52 @@ const jsonLd = {
         return <tr><th scope="row">{a}</th><td>{signo(v)}</td><td>{euros(valor)}</td></tr>;
       })}</tbody>
     </table></div>
-    <p class="muted small">Fuente: {fuenteRent}. Cálculo de los 10.000 € de esta web, antes de impuestos. Su mejor año del periodo fue {mejor[0]} ({signo(mejor[1])}) y el peor, {peor[0]} ({signo(peor[1])}). Las rentabilidades pasadas no garantizan las futuras.</p>
+    <p class="muted small">Fuente: {mon ? 'Quefondos (VDOS) e informes de la gestora' : fuenteRent}. Cálculo de los 10.000 € de esta web, antes de impuestos. Su mejor año del periodo fue {mejor[0]} ({signo(mejor[1])}) y el peor, {peor[0]} ({signo(peor[1])}). Las rentabilidades pasadas no garantizan las futuras.</p>
+
+    {mon && (
+      <>
+        <h2>Rentabilidad en 2026 y por periodos</h2>
+        <p>Cuánto ha dado hasta el {fechaLarga(mon.fecha)}, después de gastos. De un año en adelante son cifras acumuladas, no anuales.</p>
+        <div class="tabla-scroll"><table class="tabla">
+          <thead><tr><th scope="col">Periodo</th><th scope="col">Rentabilidad</th></tr></thead>
+          <tbody>{mon.periodos.map((p) => <tr><th scope="row">{p.periodo}</th><td>{signo(p.valor)}</td></tr>)}</tbody>
+        </table></div>
+        <p class="muted small">Años anteriores: {mon.aniosAntes.map(([a, v]) => `${a}, ${signo(v)}`).join('; ')}. Fuente: informe oficial de la gestora. Las rentabilidades pasadas no garantizan las futuras.</p>
+      </>
+    )}
 
     <section class="prose">
       <h2>{esEtc ? 'Qué es este ETC' : esEtf ? 'Qué es este ETF' : 'Qué es este fondo'}</h2>
-      <p>{f.texto}</p>
+      <p>{mon?.texto ?? f.texto}</p>
 
       <h2>En qué invierte</h2>
       <p><strong>{idx.nombre}.</strong> {idx.texto} {idx.guia && <>Lo explicamos en <a href={idx.guia}>MSCI World y S&P 500: qué son</a>.</>}</p>
+      {mon && (
+        <>
+          <p>{mon.cartera.resumen}</p>
+          <div class="tabla-scroll"><table class="tabla">
+            <thead><tr><th scope="col">A quién presta</th><th scope="col">Peso</th></tr></thead>
+            <tbody>{mon.cartera.emisores.map(([n, v]) => <tr><th scope="row">{n}</th><td>{numero(v, 1)} %</td></tr>)}</tbody>
+          </table></div>
+          <p>Por países, los que más pesan son {mon.cartera.paises.map(([n, v], i, l) => `${i === 0 ? '' : i === l.length - 1 ? ' y ' : ', '}${n} (${numero(v, 1)} %)`).join('')}. Datos a {fechaLarga(mon.fecha)}.</p>
+
+          <h2>Cuánto cuesta</h2>
+          <div class="tabla-scroll"><table class="tabla">
+            <thead><tr><th scope="col">Gasto</th><th scope="col">Al año</th><th scope="col">Con 10.000 €</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Gastos recurrentes (gestión y funcionamiento)</th><td>{pct(mon.costes.recurrentes)}</td><td>{euros(mon.costes.recurrentes * 100)}</td></tr>
+              <tr><th scope="row">Costes de operación de la cartera</th><td>{pct(mon.costes.operacion)}</td><td>{euros(mon.costes.operacion * 100)}</td></tr>
+            </tbody>
+          </table></div>
+          <p>{mon.costes.nota} Estos gastos ya están descontados en las rentabilidades de esta página.</p>
+
+          <h2>Qué riesgo tiene</h2>
+          <p>{mon.riesgo}</p>
+
+          <h2>Cómo se retira el dinero</h2>
+          <p>{mon.retirar}</p>
+        </>
+      )}
 
       <h2>Datos clave</h2>
       <div class="tabla-scroll"><table class="tabla datos">
@@ -95,19 +149,21 @@ const jsonLd = {
           <tr><th scope="row">Tipo</th><td>{f.tipo}</td></tr>
           <tr><th scope="row">{esMon ? 'Invierte en' : 'Índice'}</th><td>{idx.nombre}</td></tr>
           <tr><th scope="row">Domicilio</th><td>{f.domicilio}</td></tr>
-          <tr><th scope="row">{f.terNota ? 'Comisión de gestión' : 'Gastos corrientes'}</th><td>{pct(f.ter)} al año</td></tr>
+          {mon
+            ? <><tr><th scope="row">Gastos recurrentes</th><td>{pct(mon.costes.recurrentes)} al año</td></tr><tr><th scope="row">Comisión máxima según folleto</th><td>{pct(mon.costes.gestionMax)} al año</td></tr><tr><th scope="row">Valor liquidativo</th><td>{numero(mon.valorLiquidativo, 2)} € ({fechaLarga(mon.fecha)})</td></tr>{mon.caracteristicas.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}</>
+            : <tr><th scope="row">{f.terNota ? 'Comisión de gestión' : 'Gastos corrientes'}</th><td>{pct(f.ter)} al año</td></tr>}
           {f.inicio && <tr><th scope="row">Inicio de esta clase</th><td>{fechaLarga(f.inicio)}</td></tr>}
           {!esMon && <tr><th scope="row">Dividendos</th><td>Los reinvierte (clase de acumulación)</td></tr>}
           <tr><th scope="row">Traspaso sin impuestos</th><td>{esEtf ? `No: al ser un ${esEtc ? 'ETC' : 'ETF'}, cambiarlo por otro obliga a vender y tributar` : 'Sí, como cualquier fondo de inversión'}</td></tr>
         </tbody>
       </table></div>
-      <p class="muted small">{f.terNota ? f.terNota + ' ' : ''}Gastos y patrimonio: {fuenteCostes}. Comprueba los datos oficiales en el documento de datos fundamentales del fondo antes de invertir: te contamos <a href="/fondos/documento-datos-fundamentales-fondo-como-leerlo/">cómo leerlo</a>.</p>
+      <p class="muted small">{mon ? <>Gastos, patrimonio y cartera: documentos oficiales de la gestora, con datos a {fechaLarga(mon.fecha)}.</> : <>{f.terNota ? f.terNota + ' ' : ''}Gastos y patrimonio: {fuenteCostes}.</>} Comprueba los datos oficiales en el documento de datos fundamentales del fondo antes de invertir: te contamos <a href="/fondos/documento-datos-fundamentales-fondo-como-leerlo/">cómo leerlo</a>.</p>
 
       {mismos.length > 0 && (
         <>
           <h2>{esMon ? 'Otros fondos monetarios' : 'Otros fondos y ETF que copian el mismo índice'}</h2>
           <div class="tabla-scroll"><table class="tabla">
-            <thead><tr><th scope="col">Fondo</th><th scope="col">Gastos</th>{anios.map(([a]) => <th scope="col">{a}</th>)}</tr></thead>
+            <thead><tr><th scope="col">Fondo</th><th scope="col">{esMon ? 'Comisión de gestión' : 'Gastos'}</th>{anios.map(([a]) => <th scope="col">{a}</th>)}</tr></thead>
             <tbody>
               <tr><th scope="row">{f.corto} (este)</th><td>{pct(f.ter)}</td>{anios.map(([a]) => <td>{signo((f.rent as any)[a])}</td>)}</tr>
               {mismos.map((o) => <tr><th scope="row"><a href={`/fondos/ficha/${o.slug}/`}>{o.corto}</a>{(o as any).etf ? ' · ETF' : ''}</th><td>{pct(o.ter)}</td>{anios.map(([a]) => <td>{(o.rent as any)[a] !== undefined ? signo((o.rent as any)[a]) : '—'}</td>)}</tr>)}
@@ -124,8 +180,17 @@ const jsonLd = {
       <p>Se compra como cualquier fondo: en un banco o una plataforma de fondos que lo ofrezca, con el mínimo que fije cada una. Puedes cambiarlo por otro fondo sin pagar impuestos con un <a href="/fondos/traspaso-de-fondos-sin-pagar-impuestos/">traspaso</a>, y la ganancia tributa solo cuando reembolsas. Si dudas entre un fondo como este y un ETF, tienes las diferencias en <a href="/fondos/etf-que-son-como-se-compran-y-como-tributan/">ETF: qué son y cómo tributan</a>.</p>
       )}
 
+      {preguntas.length > 0 && (
+        <>
+          <h2>Preguntas frecuentes</h2>
+          {preguntas.map((p) => <><h3>{p.q}</h3><p>{p.a}</p></>)}
+          <p>Si dudas entre un fondo así y otras opciones, tienes las diferencias en <a href="/ahorro/cuenta-remunerada-deposito-letras-o-fondo-monetario/">cuenta remunerada, depósito, Letras o fondo monetario</a> y en <a href="/ahorro/fondo-de-garantia-de-depositos-que-cubre-neobancos/">qué cubre el Fondo de Garantía de Depósitos</a>.</p>
+        </>
+      )}
+
       <h2>Fuentes</h2>
       <ul>
+        {mon?.fuentes.map((x) => <li><a href={x.url} rel="nofollow">{x.nombre}</a></li>)}
         {f.quefondos && <li><a href={f.quefondos} rel="nofollow">Ficha en Quefondos (rentabilidad por años)</a></li>}
         {(f as any).justetf && <li><a href={(f as any).justetf} rel="nofollow">justETF: datos y rentabilidad por años</a></li>}
         {f.finect && <li><a href={f.finect} rel="nofollow">Ficha en Finect (gastos y patrimonio)</a></li>}
@@ -141,7 +206,7 @@ const jsonLd = {
       <ul>{otrosEtf.map((o) => <li><a href={`/fondos/ficha/${o.slug}/`}>{o.corto}</a> · {datos.indices[o.indice as keyof typeof datos.indices].nombre}</li>)}</ul>
       <p>Todos juntos, en la <a href="/fondos/fondos-indexados-mas-populares-comparativa/">comparativa de fondos indexados</a>, en la <a href="/fondos/etf-mas-populares-comparativa/">de ETF</a> y en la <a href="/fondos/fondos-monetarios-mas-populares-comparativa/">de fondos monetarios</a>.</p>
 
-      <p class="muted small">Información divulgativa, no una recomendación de inversión. Datos actualizados a {fechaLarga(datos.actualizado)}. Ninguna gestora ha pagado por aparecer.</p>
+      <p class="muted small">Información divulgativa, no una recomendación de inversión. Datos actualizados a {fechaLarga(mon?.fecha ?? datos.actualizado)}. Ninguna gestora ha pagado por aparecer.</p>
     </section>
 
     <Compartir title={titulo} url={url} />

@@ -2,6 +2,7 @@
 title: "Fondos monetarios más populares: comisiones y rentabilidad por años"
 description: "Los fondos monetarios más buscados en España, uno al lado del otro: comisión, tamaño y lo que dieron cada año de 2022 a 2025. Y por qué la comisión pesa tanto en ellos."
 date: 2026-10-19T14:40:00+02:00
+updated: 2026-12-14T12:00:00+01:00
 category: fondos
 guia: true
 orden: 4
@@ -45,6 +46,8 @@ imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Edificio_del_Banco_de_E
 | [Pictet Short-Term Money Market EUR P](/fondos/ficha/pictet-short-term-money-market-eur/) (LU0128494191) | 0,30 % | 13.275 M€ | −0,11 % | +3,15 % | +3,66 % | +2,17 % |
 
 *Pulsa en el nombre para ver la ficha de cada fondo. La comisión de gestión es la que figura en Quefondos; los gastos corrientes totales están en el documento de datos fundamentales de cada fondo. Un mismo fondo puede tener clases con comisiones distintas: compara siempre por ISIN.*
+
+**La comisión de gestión puede ser un máximo.** En los documentos oficiales de dos de estos fondos, los gastos recurrentes reales son más bajos que la cifra de la tabla: un 0,15 % en [Groupama Trésorerie](/fondos/ficha/groupama-tresorerie/) y un 0,21 % en [La Française Trésorerie ISR](/fondos/ficha/la-francaise-tresorerie-isr/).
 
 ## Cuánto habrían sido 10.000 € en cuatro años
 
