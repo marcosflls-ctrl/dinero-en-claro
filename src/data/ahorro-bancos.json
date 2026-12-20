@@ -1,6 +1,6 @@
 {
   "_nota": "Comparativa de cuentas remuneradas y depósitos (/ahorro/cuentas-remuneradas-y-depositos/). Revisar CADA MES y en cuanto caduque una oferta (campo «hasta»). Cada fila lleva su fuente y la fecha en que se comprobó; preferir siempre la web o las bases legales del banco. Sin enlaces de afiliado.",
-  "actualizado": "2026-11-20",
+  "actualizado": "2026-12-20",
   "cuentas": [
     {
       "entidad": "B100 (Abanca)",
@@ -26,11 +26,11 @@
       "meses": 12,
       "despues": "El tipo vigente entonces (no publicado)",
       "condiciones": "Solo nuevos clientes. Sin nómina ni recibos y sin comisiones de mantenimiento. Tipo garantizado un año.",
-      "hasta": "2026-12-16",
+      "hasta": "2027-01-13",
       "garantia": "España",
-      "fuente": "Rankia, mejores cuentas remuneradas (actualizado el 19/11/2026)",
-      "url": "https://www.rankia.com/blog/cuentas-corrientes/7544345-mejores-cuentas-remuneradas-noviembre-2026",
-      "comprobado": "2026-11-20"
+      "fuente": "HelpMyCash, mejores cuentas remuneradas (actualizado el 18/12/2026)",
+      "url": "https://www.helpmycash.com/cuentas/cuentas-remuneradas/",
+      "comprobado": "2026-12-20"
     },
     {
       "entidad": "bunq",
@@ -44,9 +44,9 @@
       "condiciones": "El tipo alto se aplica a todo el saldo de los nuevos clientes hasta el primer cálculo de tu umbral (1 de enero o 1 de julio). Tipos variables. Intereses semanales. Máximo dos retiradas al mes.",
       "hasta": null,
       "garantia": "Países Bajos",
-      "fuente": "Rankia, mejores cuentas remuneradas (actualizado el 19/11/2026)",
-      "url": "https://www.rankia.com/blog/cuentas-corrientes/7544345-mejores-cuentas-remuneradas-noviembre-2026",
-      "comprobado": "2026-11-20"
+      "fuente": "HelpMyCash, mejores cuentas remuneradas (actualizado el 18/12/2026)",
+      "url": "https://www.helpmycash.com/cuentas/cuentas-remuneradas/",
+      "comprobado": "2026-12-20"
     },
     {
       "entidad": "Cajamar",
@@ -74,9 +74,9 @@
       "condiciones": "Sin condiciones. Si además tienes la Cuenta NÓMINA de ING, 1,00 % TAE.",
       "hasta": null,
       "garantia": "Países Bajos",
-      "fuente": "Rankia, mejores cuentas remuneradas (actualizado el 19/11/2026)",
-      "url": "https://www.rankia.com/blog/cuentas-corrientes/7544345-mejores-cuentas-remuneradas-noviembre-2026",
-      "comprobado": "2026-11-20"
+      "fuente": "HelpMyCash, mejores cuentas remuneradas (actualizado el 18/12/2026)",
+      "url": "https://www.helpmycash.com/cuentas/cuentas-remuneradas/",
+      "comprobado": "2026-12-20"
     },
     {
       "entidad": "Kutxabank",
@@ -86,12 +86,12 @@
       "maximo": 100000,
       "meses": 12,
       "despues": "0,75 % TAE el segundo año; después, cuenta de ahorro normal",
-      "condiciones": "Solo nuevos clientes digitales sin relación previa con el banco. Hasta 600 € más por domiciliar nómina o pensión.",
-      "hasta": "2026-11-22",
+      "condiciones": "Solo nuevos clientes que se den de alta desde la app. Hasta 600 € más por domiciliar la nómina o la pensión antes del 31/12/2026, con permanencia.",
+      "hasta": "2027-01-17",
       "garantia": "España",
-      "fuente": "Rankia, mejores cuentas remuneradas (actualizado el 19/11/2026)",
-      "url": "https://www.rankia.com/blog/cuentas-corrientes/7544345-mejores-cuentas-remuneradas-noviembre-2026",
-      "comprobado": "2026-11-20"
+      "fuente": "HelpMyCash, mejores cuentas remuneradas (actualizado el 18/12/2026)",
+      "url": "https://www.helpmycash.com/cuentas/cuentas-remuneradas/",
+      "comprobado": "2026-12-20"
     },
     {
       "entidad": "Monzo",
@@ -104,9 +104,9 @@
       "condiciones": "Abriendo la hucha antes del 31/12/2026. La cuenta corriente no paga intereses. Desde la cuarta retirada en 30 días, con comisión.",
       "hasta": "2026-12-31",
       "garantia": "Irlanda",
-      "fuente": "Rankia, mejores cuentas remuneradas (actualizado el 19/11/2026)",
-      "url": "https://www.rankia.com/blog/cuentas-corrientes/7544345-mejores-cuentas-remuneradas-noviembre-2026",
-      "comprobado": "2026-11-20"
+      "fuente": "OCU: Monzo ofrece un 4 % TAE durante 12 meses hasta 5.000 € (19/11/2026)",
+      "url": "https://www.ocu.org/inversiones/ahorrar/cuentas-corrientes/articulos/cuenta-remunerada-monzo-4-tae",
+      "comprobado": "2026-12-20"
     },
     {
       "entidad": "MyInvestor",
@@ -116,27 +116,27 @@
       "maximo": 70000,
       "meses": 6,
       "despues": "0,30 % TAE; o 1,25 %, 1,75 % o 2,50 % si inviertes 300, 600 o 900 € al mes",
-      "condiciones": "Nuevos clientes y clientes que aporten dinero nuevo, sin nómina ni requisitos durante los seis primeros meses. Promoción hasta el 31/12/2026.",
-      "hasta": "2026-12-31",
+      "condiciones": "Nuevos clientes: 2,50 % los seis primeros meses sin requisitos. La promoción ya no tiene fecha de fin anunciada.",
+      "hasta": null,
       "garantia": "España",
-      "fuente": "HelpMyCash, ficha de la cuenta",
-      "url": "https://www.helpmycash.com/cuentas/myinvestor/cuenta-1-myinvestor/",
-      "comprobado": "2026-11-20"
+      "fuente": "Finect: MyInvestor prorroga el 2,5 % TAE de su cuenta, sin fecha de fin",
+      "url": "https://www.finect.com/usuario/eduardogarcia/articulos/myinvestor-prorroga-el-25-tae-de-su-cuenta-y-mejora-los-tramos-por-invertir",
+      "comprobado": "2026-12-20"
     },
     {
-      "entidad": "Raisin",
-      "producto": "Cuenta Bienvenida",
-      "tae": 3.3,
-      "tin": null,
-      "maximo": 60000,
-      "meses": 3,
-      "despues": "El tipo de la cuenta de ahorro de Raisin entonces (no publicado)",
-      "condiciones": "Solo nuevos clientes, o antiguos sin ahorro en Raisin en los últimos 12 meses. Intereses mensuales, sin comisiones.",
+      "entidad": "Openbank",
+      "producto": "Cuenta Remunerada",
+      "tae": 3.25,
+      "tin": 3.2,
+      "maximo": null,
+      "meses": 12,
+      "despues": "El tipo vigente entonces (no publicado)",
+      "condiciones": "Solo nuevos clientes. Hay que activar Bizum. Intereses mensuales.",
       "hasta": null,
-      "garantia": "Alemania",
-      "fuente": "Rankia, mejores cuentas remuneradas (actualizado el 19/11/2026)",
-      "url": "https://www.rankia.com/blog/cuentas-corrientes/7544345-mejores-cuentas-remuneradas-noviembre-2026",
-      "comprobado": "2026-11-20"
+      "garantia": "España",
+      "fuente": "HelpMyCash, mejores cuentas remuneradas (actualizado el 18/12/2026)",
+      "url": "https://www.helpmycash.com/cuentas/cuentas-remuneradas/",
+      "comprobado": "2026-12-20"
     },
     {
       "entidad": "Revolut",
@@ -146,12 +146,27 @@
       "maximo": 25000,
       "meses": 4,
       "despues": "El tipo de tu plan (hasta 1,15 % TAE en el plan Standard)",
-      "condiciones": "Nuevos clientes registrados desde el 16/09/2026; hasta 120 días. Desde el día 30, tres pagos con tarjeta de al menos 5 € cada 30 días.",
+      "condiciones": "Solo nuevos clientes. Abre la cuenta de ahorro en los primeros 30 días y, desde el segundo mes, haz 3 pagos con tarjeta de al menos 5 € cada 30 días.",
       "hasta": null,
       "garantia": "Lituania",
-      "fuente": "Revolut, condiciones de la promoción de septiembre de 2026",
-      "url": "https://help.revolut.com/es-ES/help/app-features/savings-vaults/question-savings-promotional-campaign-2/",
-      "comprobado": "2026-11-20"
+      "fuente": "HelpMyCash, mejores cuentas remuneradas (actualizado el 18/12/2026)",
+      "url": "https://www.helpmycash.com/cuentas/cuentas-remuneradas/",
+      "comprobado": "2026-12-20"
+    },
+    {
+      "entidad": "Sabadell",
+      "producto": "Cuenta Online",
+      "tae": 3.0,
+      "tin": null,
+      "maximo": 50000,
+      "meses": 12,
+      "despues": "El tipo vigente entonces (no publicado)",
+      "condiciones": "Solo nuevos clientes, sin domiciliar la nómina. Intereses mensuales.",
+      "hasta": null,
+      "garantia": "España",
+      "fuente": "HelpMyCash, mejores cuentas remuneradas (actualizado el 18/12/2026)",
+      "url": "https://www.helpmycash.com/cuentas/cuentas-remuneradas/",
+      "comprobado": "2026-12-20"
     },
     {
       "entidad": "Trade Republic",
@@ -160,13 +175,13 @@
       "tin": 4.0,
       "maximo": 20000,
       "meses": null,
-      "despues": "2,53 % TAE por encima de 20.000 € y al acabar la promoción",
+      "despues": "2,75 % TIN por encima de 20.000 € y al acabar la promoción",
       "condiciones": "Solo nuevos clientes, promoción temporal. Sin nómina ni vinculaciones. Intereses mensuales.",
-      "hasta": null,
+      "hasta": "2027-03-01",
       "garantia": "Alemania",
-      "fuente": "Rankia, mejores cuentas remuneradas (actualizado el 19/11/2026)",
-      "url": "https://www.rankia.com/blog/cuentas-corrientes/7544345-mejores-cuentas-remuneradas-noviembre-2026",
-      "comprobado": "2026-11-20"
+      "fuente": "HelpMyCash, mejores cuentas remuneradas (actualizado el 18/12/2026)",
+      "url": "https://www.helpmycash.com/cuentas/cuentas-remuneradas/",
+      "comprobado": "2026-12-20"
     },
     {
       "entidad": "Unicaja",
@@ -177,27 +192,41 @@
       "meses": null,
       "despues": "Tipo garantizado hasta el 31/03/2027; después, el vigente",
       "condiciones": "Nuevos clientes (sin productos de Unicaja en 12 meses) que abran la cuenta del 1/10/2026 al 31/01/2027. Hasta 450 € por nómina y 120 € con Bizum.",
-      "hasta": "2027-01-31",
+      "hasta": "2027-03-31",
       "garantia": "España",
-      "fuente": "Rankia, mejores cuentas remuneradas (actualizado el 19/11/2026)",
-      "url": "https://www.rankia.com/blog/cuentas-corrientes/7544345-mejores-cuentas-remuneradas-noviembre-2026",
-      "comprobado": "2026-11-20"
+      "fuente": "HelpMyCash, mejores cuentas remuneradas (actualizado el 18/12/2026)",
+      "url": "https://www.helpmycash.com/cuentas/cuentas-remuneradas/",
+      "comprobado": "2026-12-20"
     }
   ],
   "depositos": [
     {
+      "entidad": "Banca March",
+      "producto": "Depósito Avantio 12 meses",
+      "tae": 3.1,
+      "plazo": 12,
+      "minimo": 30000,
+      "maximo": null,
+      "condiciones": "Si lo cancelas antes, cobras un 1,51 % TAE.",
+      "hasta": "2027-01-31",
+      "garantia": "España",
+      "fuente": "HelpMyCash, mejores depósitos (actualizado el 17/12/2026)",
+      "url": "https://www.helpmycash.com/mejores-depositos/",
+      "comprobado": "2026-12-20"
+    },
+    {
       "entidad": "Bank DiMare",
-      "producto": "Depósito 24 meses",
-      "tae": 3.51,
-      "plazo": 24,
+      "producto": "Depósito 12 meses",
+      "tae": 3.75,
+      "plazo": 12,
       "minimo": 10000,
       "maximo": 100000,
-      "condiciones": "Sin vinculación. No se puede cancelar antes del vencimiento.",
+      "condiciones": "Sin vinculación.",
       "hasta": null,
       "garantia": "Malta",
-      "fuente": "Rankia, mejores depósitos (actualizado el 19/11/2026)",
-      "url": "https://www.rankia.com/blog/mejores-depositos/7544410-mejores-depositos-noviembre-2026",
-      "comprobado": "2026-11-20"
+      "fuente": "HelpMyCash, mejores depósitos (actualizado el 17/12/2026)",
+      "url": "https://www.helpmycash.com/mejores-depositos/",
+      "comprobado": "2026-12-20"
     },
     {
       "entidad": "Deutsche Bank",
@@ -213,6 +242,20 @@
       "fuente": "Rankia, mejores depósitos (actualizado el 19/11/2026)",
       "url": "https://www.rankia.com/blog/mejores-depositos/7544410-mejores-depositos-noviembre-2026",
       "comprobado": "2026-11-20"
+    },
+    {
+      "entidad": "EBN Banco",
+      "producto": "Depósito Sinycon Plus 12 meses",
+      "tae": 3.3,
+      "plazo": 12,
+      "minimo": 5000,
+      "maximo": null,
+      "condiciones": "Con una cuenta asociada gratuita. Intereses cada trimestre o al vencimiento.",
+      "hasta": null,
+      "garantia": "España",
+      "fuente": "HelpMyCash, mejores depósitos (actualizado el 17/12/2026)",
+      "url": "https://www.helpmycash.com/mejores-depositos/",
+      "comprobado": "2026-12-20"
     },
     {
       "entidad": "HoistSpar",
@@ -238,9 +281,23 @@
       "condiciones": "Solo nuevos clientes, en los 30 días siguientes a abrir la Cuenta NARANJA. Si cancelas antes, 0,87 % TAE.",
       "hasta": "2026-12-31",
       "garantia": "Países Bajos",
-      "fuente": "ING, web de la Cuenta NARANJA",
-      "url": "https://www.ing.es/cuenta-naranja",
-      "comprobado": "2026-11-20"
+      "fuente": "HelpMyCash, mejores cuentas remuneradas (actualizado el 18/12/2026)",
+      "url": "https://www.helpmycash.com/cuentas/cuentas-remuneradas/",
+      "comprobado": "2026-12-20"
+    },
+    {
+      "entidad": "Mano Bankas",
+      "producto": "Depósito 12 meses (a través de Raisin)",
+      "tae": 3.92,
+      "plazo": 12,
+      "minimo": 20000,
+      "maximo": null,
+      "condiciones": "Se contrata en Raisin, con su cuenta gratuita.",
+      "hasta": null,
+      "garantia": "Lituania",
+      "fuente": "HelpMyCash, mejores depósitos (actualizado el 17/12/2026)",
+      "url": "https://www.helpmycash.com/mejores-depositos/",
+      "comprobado": "2026-12-20"
     },
     {
       "entidad": "Self Bank",
@@ -255,6 +312,20 @@
       "fuente": "Rankia, mejores depósitos (actualizado el 19/11/2026)",
       "url": "https://www.rankia.com/blog/mejores-depositos/7544410-mejores-depositos-noviembre-2026",
       "comprobado": "2026-11-20"
+    },
+    {
+      "entidad": "SME Bank",
+      "producto": "Depósito 12 meses",
+      "tae": 3.9,
+      "plazo": 12,
+      "minimo": 20000,
+      "maximo": null,
+      "condiciones": "Sin vinculación.",
+      "hasta": null,
+      "garantia": "Lituania",
+      "fuente": "HelpMyCash, mejores depósitos (actualizado el 17/12/2026)",
+      "url": "https://www.helpmycash.com/mejores-depositos/",
+      "comprobado": "2026-12-20"
     },
     {
       "entidad": "Volkswagen Bank",
