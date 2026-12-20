@@ -79,11 +79,11 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
         <thead><tr><th scope="col">Banco</th><th scope="col">TAE</th><th scope="col">Plazo</th><th scope="col">Importe</th><th scope="col">Intereses con tu importe</th><th scope="col">Condiciones</th><th scope="col">Garantía</th></tr></thead>
         <tbody>
           {depositos.map((d) => (
-            <tr data-nombre={d.entidad + d.producto} data-tae={d.tae} data-min={d.minimo} data-max={d.maximo} data-plazo={d.plazo}>
+            <tr data-nombre={d.entidad + d.producto} data-tae={d.tae} data-min={d.minimo} data-max={d.maximo ?? ''} data-plazo={d.plazo}>
               <th scope="row"><strong>{d.entidad}</strong><span class="prod">{d.producto}</span></th>
               <td class="num" data-l="TAE"><strong>{p(d.tae)}</strong>{d.taeNota && <span class="mini">{d.taeNota}</span>}</td>
               <td data-l="Plazo">{meses(d.plazo)}</td>
-              <td class="num" data-l="Importe">{num(d.minimo, 0)} € a {num(d.maximo, 0)} €</td>
+              <td class="num" data-l="Importe">{d.maximo == null ? `Desde ${num(d.minimo, 0)} €` : `${num(d.minimo, 0)} € a ${num(d.maximo, 0)} €`}</td>
               <td class="num ganas" data-l="Intereses">—</td>
               <td class="cond" data-l="Condiciones">{d.condiciones}{d.hasta && <span class="mini">Oferta hasta el {fechaCorta(d.hasta)}</span>}<span class="fuente">Fuente: <a href={d.url} rel="nofollow noopener" target="_blank">{d.fuente}</a>, comprobado el {fechaCorta(d.comprobado)}</span></td>
               <td data-l="Garantía">{d.garantia}</td>
