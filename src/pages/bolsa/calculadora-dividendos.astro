@@ -1,0 +1,143 @@
+---
+import Base from '../../layouts/Base.astro';
+import Siguenos from '../../components/Siguenos.astro';
+import Compartir from '../../components/Compartir.astro';
+import '../../styles/calculadora.css';
+import { SITE } from '../../config';
+import { calcularDividendos } from '../../lib/dividendos';
+
+const titulo = 'Calculadora de dividendos: cuánto cobras neto y cuánto pagas a Hacienda';
+const descripcion = 'Calcula cuánto cobrarás en dividendos después de impuestos, con acciones españolas o extranjeras, la doble imposición y cuánto crecen si los reinviertes.';
+const url = `${SITE.url}/bolsa/calculadora-dividendos/`;
+const eur = (n: number) => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' } as any);
+const esp = calcularDividendos({ inversion: 50000, rentabilidad: 4, retencionOrigen: 0, limiteConvenio: 15, otrosAhorro: 0, anios: 1, crecimiento: 0, reinvertir: false });
+const usa = calcularDividendos({ inversion: 50000, rentabilidad: 4, retencionOrigen: 15, limiteConvenio: 15, otrosAhorro: 0, anios: 1, crecimiento: 0, reinvertir: false });
+const usaSin = calcularDividendos({ inversion: 50000, rentabilidad: 4, retencionOrigen: 30, limiteConvenio: 15, otrosAhorro: 0, anios: 1, crecimiento: 0, reinvertir: false });
+
+const preguntas = [
+  { q: '¿Cuánto se paga a Hacienda por los dividendos?', a: 'Los dividendos tributan en la base del ahorro del IRPF: el 19 % hasta 6.000 €, el 21 % de 6.000 a 50.000 €, el 23 % hasta 200.000 €, el 27 % hasta 300.000 € y el 30 % a partir de ahí. Al cobrarlos, tu banco o broker español ya te retiene el 19 %; si te corresponde más, lo pagas en la declaración de la renta.' },
+  { q: '¿Qué pasa con los dividendos de acciones de Estados Unidos?', a: `Estados Unidos retiene el 15 % si has firmado el formulario W-8BEN (casi todos los brokers lo piden al abrir la cuenta) y el 30 % si no. En España puedes deducir lo pagado allí hasta el 15 % que marca el convenio. Con el W-8BEN acabas pagando lo mismo que con una acción española; sin él, pierdes otro 15 %: con 50.000 € al 4 %, unos ${eur(usa.neto - usaSin.neto)} € al año.` },
+  { q: '¿Qué es la rentabilidad por dividendo?', a: 'Lo que paga la empresa en dividendos en un año dividido entre el precio de la acción. Si una acción cuesta 20 € y reparte 0,80 € al año, su rentabilidad por dividendo es del 4 %. Ojo: una rentabilidad muy alta a veces es señal de que la acción ha caído porque el mercado espera que recorte el dividendo.' },
+  { q: '¿Es mejor cobrar los dividendos o reinvertirlos?', a: 'Si no necesitas el dinero, reinvertirlos hace que cada año cobres más, porque los dividendos se aplican sobre más acciones (interés compuesto). Pero los impuestos se pagan igual aunque reinviertas. Por eso muchos inversores a largo plazo prefieren fondos o ETF de acumulación, que reinvierten dentro del fondo sin tributar hasta que vendes.' },
+];
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url + '/' },
+    { '@type': 'ListItem', position: 2, name: 'Bolsa', item: `${SITE.url}/bolsa/` },
+    { '@type': 'ListItem', position: 3, name: 'Calculadora de dividendos', item: url } ] },
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Calculadora de dividendos', url, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: 'es-ES', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: preguntas.map((p) => ({ '@type': 'Question', name: p.q, acceptedAnswer: { '@type': 'Answer', text: p.a } })) },
+];
+---
+<Base title={titulo} description={descripcion} jsonLd={jsonLd}>
+  <nav class="breadcrumbs"><a href="/">Inicio</a> › <a href="/bolsa/">Bolsa</a></nav>
+  <article class="pagina">
+    <h1>Calculadora de dividendos</h1>
+    <p class="lead">Pon cuánto tienes invertido y qué rentabilidad por dividendo da, y te decimos cuánto te llega limpio al año después de impuestos, también con acciones de fuera de España. Y si los reinviertes, cuánto cobrarías dentro de unos años.</p>
+    <div class="calc">
+      <form id="calc-div" novalidate>
+        <label class="campo"><span>Dinero invertido</span><span class="u"><input name="inv" type="number" inputmode="decimal" min="0" step="1000" value="50000" /><i>€</i></span></label>
+        <label class="campo"><span>Rentabilidad por dividendo</span><span class="u"><input name="rent" type="number" inputmode="decimal" min="0" max="30" step="0.1" value="4" /><i>% al año</i></span><small class="muted">Dividendo anual por acción entre el precio de la acción. Puedes verla en la ficha de cada empresa en tu broker.</small></label>
+        <label class="campo"><span>¿De dónde son las acciones?</span>
+          <select name="pais">
+            <option value="es">España</option>
+            <option value="us">Estados Unidos, con W-8BEN (15 %)</option>
+            <option value="us30">Estados Unidos, sin W-8BEN (30 %)</option>
+            <option value="otro">Otro país</option>
+          </select>
+        </label>
+        <label class="campo" id="c-otro" hidden><span>Retención en el país de origen</span><span class="u"><input name="ret" type="number" inputmode="decimal" min="0" max="50" step="0.5" value="25" /><i>%</i></span><small class="muted">En España solo puedes deducir hasta lo que diga el convenio con ese país, casi siempre el 15 %.</small></label>
+        <label class="campo"><span>Otros intereses o ganancias este año</span><span class="u"><input name="otros" type="number" inputmode="decimal" min="0" step="500" value="0" /><i>€</i></span><small class="muted">Opcional: sirve para saber en qué tramo del ahorro caen tus dividendos.</small></label>
+        <label class="campo"><span>Simular durante</span><span class="u"><input name="anios" type="number" inputmode="numeric" min="1" max="50" step="1" value="15" /><i>años</i></span></label>
+        <label class="campo"><span>Subida anual del dividendo</span><span class="u"><input name="crec" type="number" inputmode="decimal" min="-10" max="20" step="0.5" value="3" /><i>% al año</i></span><small class="muted">Cuánto aumenta cada año el dividendo por acción. No está garantizado: las empresas también los recortan.</small></label>
+        <label class="campo"><span>¿Reinviertes los dividendos?</span>
+          <select name="reinv"><option value="1">Sí, compro más acciones</option><option value="0">No, me los quedo</option></select>
+        </label>
+      </form>
+      <section class="res" aria-live="polite">
+        <h2 class="etq">Te llega limpio al año</h2>
+        <p class="cifra" id="d-neto">—</p>
+        <p class="sub" id="d-mes"></p>
+        <table class="desglose"><tbody>
+          <tr><th scope="row">Dividendos brutos</th><td id="d-bruto">—</td></tr>
+          <tr id="d-orig-f"><th scope="row">Retención en origen</th><td id="d-orig">—</td></tr>
+          <tr><th scope="row">IRPF en España</th><td id="d-esp">—</td></tr>
+          <tr id="d-norec-f"><th scope="row">Retención que no recuperas</th><td id="d-norec">—</td></tr>
+          <tr><th scope="row">Impuestos sobre el total</th><td id="d-tipo">—</td></tr>
+          <tr class="total"><th scope="row">Rentabilidad neta</th><td id="d-rneta">—</td></tr>
+        </tbody></table>
+        <p class="sub" id="d-futuro"></p>
+        <svg id="d-graf" viewBox="0 0 400 140" class="grafico" aria-hidden="true"></svg>
+        <p class="muted small">Dividendos netos de cada año de la simulación.</p>
+      </section>
+    </div>
+    <p class="aviso-inv">Simulación orientativa: supone que el precio de las acciones no cambia y que el dividendo crece al ritmo que indicas, algo que nadie garantiza. No es una recomendación de inversión.</p>
+    <Compartir title={titulo} url={url} />
+    <section class="prose">
+      <h2>Cómo tributan los dividendos en 2026</h2>
+      <p>Los dividendos se suman a tus otros rendimientos del ahorro (intereses, ganancias al vender) y pagan según esta escala:</p>
+      <div class="tabla-scroll"><table class="ref">
+        <thead><tr><th scope="col">Rendimientos del ahorro en el año</th><th scope="col">Tipo</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Hasta 6.000 €</th><td>19 %</td></tr>
+          <tr><th scope="row">De 6.000 a 50.000 €</th><td>21 %</td></tr>
+          <tr><th scope="row">De 50.000 a 200.000 €</th><td>23 %</td></tr>
+          <tr><th scope="row">De 200.000 a 300.000 €</th><td>27 %</td></tr>
+          <tr><th scope="row">Más de 300.000 €</th><td>30 %</td></tr>
+        </tbody>
+      </table></div>
+      <p>Cuando cobras, tu banco o broker español retiene el 19 % a cuenta. Si tus rendimientos del ahorro pasan de 6.000 € en el año, la diferencia la pagas en la declaración de la renta.</p>
+
+      <h2>Acciones españolas o extranjeras</h2>
+      <p>Con <strong>50.000 € al 4 %</strong> (2.000 € brutos al año), lo que te queda depende de dónde sea la empresa:</p>
+      <div class="tabla-scroll"><table class="ref">
+        <thead><tr><th scope="col">Acciones</th><th scope="col">Retención en origen</th><th scope="col">IRPF en España</th><th scope="col">Neto al año</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">España</th><td>—</td><td>{eur(esp.impuestoEspana)} €</td><td>{eur(esp.neto)} €</td></tr>
+          <tr><th scope="row">EE. UU. con W-8BEN</th><td>{eur(usa.retenidoOrigen)} €</td><td>{eur(usa.impuestoEspana)} €</td><td>{eur(usa.neto)} €</td></tr>
+          <tr><th scope="row">EE. UU. sin W-8BEN</th><td>{eur(usaSin.retenidoOrigen)} €</td><td>{eur(usaSin.impuestoEspana)} €</td><td>{eur(usaSin.neto)} €</td></tr>
+        </tbody>
+      </table></div>
+      <p>La clave es la <strong>deducción por doble imposición internacional</strong>: lo que te retienen fuera se descuenta de lo que pagas en España, pero solo hasta el límite del convenio (el 15 % con casi todos los países). Lo que te retengan por encima se pierde, salvo que lo reclames al país de origen, un trámite que suele ser lento y en el idioma de allí.</p>
+      <p>Más detalles en <a href="/bolsa/dividendos-que-son-cuando-se-cobran-y-como-tributan/">qué son los dividendos, cuándo se cobran y cómo tributan</a>. Si además vendes acciones o fondos, calcula el total en la <a href="/impuestos/calculadora-impuestos-inversiones/">calculadora de impuestos de las inversiones</a>.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      {preguntas.map((p) => (<><h3>{p.q}</h3><p>{p.a}</p></>))}
+      <p class="muted small">Fuentes: Ley 35/2006 del IRPF, artículos 25 (dividendos), 66 y 76 (escala del ahorro) y 80 (deducción por doble imposición internacional); convenio entre España y Estados Unidos para evitar la doble imposición, artículo 10. Cálculo para residentes en territorio común; el País Vasco y Navarra tienen escalas propias.</p>
+    </section>
+    <Siguenos />
+  </article>
+</Base>
+<script>
+  import { calcularDividendos } from '../../lib/dividendos';
+  const form = document.getElementById('calc-div') as HTMLFormElement;
+  const $ = (id: string) => document.getElementById(id)!;
+  const eur = (n: number) => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions) + ' €';
+  const pct = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + ' %';
+  function calcular() {
+    const d = new FormData(form);
+    const n = (k: string) => parseFloat(String(d.get(k) ?? '').replace(',', '.')) || 0;
+    const pais = String(d.get('pais'));
+    $('c-otro').hidden = pais !== 'otro';
+    const retencionOrigen = pais === 'es' ? 0 : pais === 'us' ? 15 : pais === 'us30' ? 30 : n('ret');
+    const anios = Math.max(1, Math.min(50, Math.round(n('anios')) || 1));
+    const r = calcularDividendos({ inversion: n('inv'), rentabilidad: n('rent'), retencionOrigen, limiteConvenio: 15, otrosAhorro: n('otros'), anios, crecimiento: n('crec'), reinvertir: d.get('reinv') === '1' });
+    $('d-neto').textContent = eur(r.neto);
+    $('d-mes').textContent = `Unos ${eur(r.netoMensual)} al mes de media.`;
+    $('d-bruto').textContent = eur(r.bruto);
+    $('d-orig-f').hidden = retencionOrigen === 0;
+    $('d-orig').textContent = '− ' + eur(r.retenidoOrigen);
+    $('d-esp').textContent = '− ' + eur(r.impuestoEspana) + (r.deduccion > 0 ? ` (ya descontados ${eur(r.deduccion)} de doble imposición)` : '');
+    $('d-norec-f').hidden = r.noRecuperable < 0.5;
+    $('d-norec').textContent = eur(r.noRecuperable);
+    $('d-tipo').textContent = pct(r.tipoEfectivo);
+    $('d-rneta').textContent = pct(r.rentabilidadNeta);
+    const ult = r.serie[r.serie.length - 1];
+    $('d-futuro').textContent = r.serie.length > 1
+      ? `En el año ${ult.anio} cobrarías ${eur(ult.neto)} netos${d.get('reinv') === '1' ? `, con ${eur(ult.capital)} invertidos gracias a la reinversión` : ''}.`
+      : '';
+    const max = Math.max(...r.serie.map((s) => s.neto), 1), w = 400 / r.serie.length;
+    $('d-graf').innerHTML = r.serie.map((s, i) => `<rect x="${i * w + 1}" y="${140 - (s.neto / max) * 136}" width="${Math.max(1, w - 2)}" height="${(s.neto / max) * 136}" fill="var(--brand)"/>`).join('');
+  }
+  form.addEventListener('input', calcular); form.addEventListener('change', calcular); calcular();
+</script>
